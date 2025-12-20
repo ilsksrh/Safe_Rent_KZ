@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface AmenityRepo extends JpaRepository<Amenity, Long> {
+    Amenity findByName(String name);
 }

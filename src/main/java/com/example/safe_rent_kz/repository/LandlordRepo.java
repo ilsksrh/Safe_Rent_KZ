@@ -6,4 +6,7 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface LandlordRepo extends JpaRepository<Landlord, Long> {
+    Landlord findByEmail(String email);
+
+    Landlord findByPhone(String phone);
 }

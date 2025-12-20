@@ -17,7 +17,9 @@ public class Landlord {
     private Long id;
 
     private String name;
+    @Column(unique = true, nullable = false)
     private String phone;
+    @Column(unique = true, nullable = false)
     private String email;
     private Double rating;
     private Integer totalProperties;
