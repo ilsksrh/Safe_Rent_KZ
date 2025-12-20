@@ -25,11 +25,28 @@ create table t_property (
     total_floors integer,
     area double precision,
     available boolean,
-    landlord_id bigint references t_landlord(id)
+    landlord_id int references t_landlord(id)
 );
 
 create table t_property_amenities (
-    property_id bigint references t_property(id),
-    amenity_id bigint references t_amenity(id),
+    property_id int references t_property(id),
+    amenity_id int references t_amenity(id),
     primary key (property_id, amenity_id)
+);
+
+create table t_permission (
+    id serial primary key,
+    name varchar(255) not null unique
+);
+
+create table t_user (
+    id serial primary key,
+    email varchar(255) not null unique,
+    password varchar(255) not null
+);
+
+create table t_user_permissions (
+    user_id int references t_user(id),
+    permission_id int references t_permission(id),
+    primary key (user_id, permission_id)
 );

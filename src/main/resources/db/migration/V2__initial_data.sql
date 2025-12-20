@@ -40,3 +40,30 @@ insert into t_property_amenities (property_id, amenity_id) values
 (5, 1), (5, 2), (5, 4), (5, 7), (5, 8),
 (6, 1), (6, 3), (6, 4), (6, 5),
 (7, 1), (7, 2), (7, 3), (7, 5), (7, 6), (7, 13), (7, 14);
+
+
+insert into t_permission (name) values
+                                    ('ROLE_USER'),
+                                    ('ROLE_ADMIN');
+
+
+-- пароль: admin1234
+insert into t_user (email, password) values
+    ('admin@example.com', '$2a$12$vQ3zfgeCHsG.P1SGuLsahelVlkwLWl3kE4ag.x4YZ5f6BQ5ccjv6O');
+
+-- даём админу обе роли
+insert into t_user_permissions (user_id, permission_id)
+select u.id, p.id
+from t_user u, t_permission p
+where u.email = 'admin@example.com'
+  and p.name in ('ROLE_USER', 'ROLE_ADMIN');
+
+-- пароль: user1234
+insert into t_user (email, password) values
+    ('user@example.com', '$2a$12$zZ8A26klrT4.xpY86NzI1Oxn3iY4LhawGmVzWabZShISQw5M2ps8q');
+
+insert into t_user_permissions (user_id, permission_id)
+select u.id, p.id
+from t_user u, t_permission p
+where u.email = 'user@example.com'
+and p.name = 'ROLE_USER';
