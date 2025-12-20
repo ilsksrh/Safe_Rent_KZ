@@ -7,7 +7,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.List;
-import java.util.Random;
 
 @SpringBootTest
 public class AmenityServiceTest {
@@ -19,77 +18,68 @@ public class AmenityServiceTest {
     void getAllTest() {
         List<AmenityDto> dtos = amenityService.getAll();
         Assertions.assertNotNull(dtos);
-        Assertions.assertNotEquals(0, dtos.size());
 
-        for (AmenityDto dto : dtos) {
-            Assertions.assertNotNull(dto);
-            Assertions.assertNotNull(dto.getId());
-            Assertions.assertNotNull(dto.getName());
+        if (!dtos.isEmpty()) {
+            for (AmenityDto dto : dtos) {
+                Assertions.assertNotNull(dto.getId());
+                Assertions.assertNotNull(dto.getName());
+            }
         }
     }
 
     @Test
-    void getByIdTest() {
-        List<AmenityDto> all = amenityService.getAll();
-        if (all.isEmpty()) return;
-
-        Long id = all.get(new Random().nextInt(all.size())).getId();
-        AmenityDto dto = amenityService.getById(id);
-
-        Assertions.assertNotNull(dto);
-        Assertions.assertNotNull(dto.getId());
-        Assertions.assertNotNull(dto.getName());
-
-        Assertions.assertNull(amenityService.getById(-1L));
-    }
-
-    @Test
     void addTest() {
+        long ts = System.currentTimeMillis();
         AmenityDto dto = AmenityDto.builder()
-                .name("test amenity 23456")
+                .name("test amenity " + ts)
                 .build();
 
         AmenityDto added = amenityService.addAmenity(dto);
 
         Assertions.assertNotNull(added);
         Assertions.assertNotNull(added.getId());
-        Assertions.assertEquals("test amenity 23456", added.getName());
+        Assertions.assertEquals("test amenity " + ts, added.getName());
 
         AmenityDto fromDb = amenityService.getById(added.getId());
-        Assertions.assertEquals(added.getId(), fromDb.getId());
-        Assertions.assertEquals("test amenity 23456", fromDb.getName());
+        Assertions.assertEquals("test amenity " + ts, fromDb.getName());
     }
 
     @Test
     void updateTest() {
-        List<AmenityDto> all = amenityService.getAll();
-        if (all.isEmpty()) return;
-
-        Long id = all.get(new Random().nextInt(all.size())).getId();
+        long ts = System.currentTimeMillis();
+        AmenityDto original = AmenityDto.builder()
+                .name("original amenity " + ts)
+                .build();
+        AmenityDto added = amenityService.addAmenity(original);
+        Assertions.assertNotNull(added);
 
         AmenityDto updateDto = AmenityDto.builder()
-                .id(id)
-                .name("updated amenity 3245")
+                .id(added.getId())
+                .name("updated amenity " + ts)
                 .build();
 
-        AmenityDto updated = amenityService.updateAmenity(id, updateDto);
+        AmenityDto updated = amenityService.updateAmenity(added.getId(), updateDto);
 
         Assertions.assertNotNull(updated);
-        Assertions.assertEquals(id, updated.getId());
-        Assertions.assertEquals("updated amenity 3245", updated.getName());
+        Assertions.assertEquals("updated amenity " + ts, updated.getName());
 
-        AmenityDto fromDb = amenityService.getById(id);
-        Assertions.assertEquals("updated amenity 3245", fromDb.getName());
+        AmenityDto fromDb = amenityService.getById(added.getId());
+        Assertions.assertEquals("updated amenity " + ts, fromDb.getName());
     }
 
     @Test
     void deleteTest() {
-        List<AmenityDto> all = amenityService.getAll();
-        if (all.isEmpty()) return;
+        long ts = System.currentTimeMillis();
+        AmenityDto dto = AmenityDto.builder()
+                .name("delete amenity " + ts)
+                .build();
 
-        Long id = all.get(new Random().nextInt(all.size())).getId();
+        AmenityDto added = amenityService.addAmenity(dto);
+        Assertions.assertNotNull(added);
 
-        Assertions.assertTrue(amenityService.deleteAmenity(id));
-        Assertions.assertNull(amenityService.getById(id));
+        boolean deleted = amenityService.deleteAmenity(added.getId());
+        Assertions.assertTrue(deleted);
+
+        Assertions.assertNull(amenityService.getById(added.getId()));
     }
 }

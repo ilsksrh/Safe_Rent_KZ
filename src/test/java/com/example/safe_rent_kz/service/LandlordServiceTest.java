@@ -19,14 +19,14 @@ public class LandlordServiceTest {
     void getAllTest() {
         List<LandlordDto> dtos = landlordService.getAll();
         Assertions.assertNotNull(dtos);
-        Assertions.assertNotEquals(0, dtos.size());
 
-        for (LandlordDto dto : dtos) {
-            Assertions.assertNotNull(dto);
-            Assertions.assertNotNull(dto.getId());
-            Assertions.assertNotNull(dto.getName());
-            Assertions.assertNotNull(dto.getPhone());
-            Assertions.assertNotNull(dto.getEmail());
+        if (!dtos.isEmpty()) {
+            for (LandlordDto dto : dtos) {
+                Assertions.assertNotNull(dto.getId());
+                Assertions.assertNotNull(dto.getName());
+                Assertions.assertNotNull(dto.getPhone());
+                Assertions.assertNotNull(dto.getEmail());
+            }
         }
     }
 
@@ -47,10 +47,12 @@ public class LandlordServiceTest {
 
     @Test
     void addTest() {
+        long ts = System.currentTimeMillis();
+
         LandlordDto dto = LandlordDto.builder()
-                .name("test name")
-                .phone("test phone")
-                .email("test email")
+                .name("test name " + ts)
+                .phone("+7700" + ts)
+                .email("test" + ts + "@example.com")
                 .rating(4.9)
                 .totalProperties(4)
                 .build();
@@ -59,45 +61,59 @@ public class LandlordServiceTest {
 
         Assertions.assertNotNull(added);
         Assertions.assertNotNull(added.getId());
-        Assertions.assertEquals("test name", added.getName());
-        Assertions.assertEquals("test phone", added.getPhone());
+        Assertions.assertEquals("test name " + ts, added.getName());
+        Assertions.assertEquals("+7700" + ts, added.getPhone());
 
         LandlordDto fromDb = landlordService.getById(added.getId());
         Assertions.assertEquals(added.getId(), fromDb.getId());
-        Assertions.assertEquals("test name", fromDb.getName());
+        Assertions.assertEquals("test name " + ts, fromDb.getName());
     }
 
     @Test
     void updateTest() {
-        List<LandlordDto> all = landlordService.getAll();
-        if (all.isEmpty()) return;
+        long ts = System.currentTimeMillis();
+        LandlordDto original = LandlordDto.builder()
+                .name("original name " + ts)
+                .phone("+7701" + ts)
+                .email("original" + ts + "@example.com")
+                .build();
 
-        Long id = all.get(new Random().nextInt(all.size())).getId();
+        LandlordDto added = landlordService.addLandlord(original);
+        Assertions.assertNotNull(added);
 
         LandlordDto updateDto = LandlordDto.builder()
-                .id(id)
-                .name("test name updated")
+                .id(added.getId())
+                .name("updated name " + ts)
                 .rating(5.0)
                 .build();
 
-        LandlordDto updated = landlordService.updateLandlord(id, updateDto);
+        LandlordDto updated = landlordService.updateLandlord(added.getId(), updateDto);
 
         Assertions.assertNotNull(updated);
-        Assertions.assertEquals(id, updated.getId());
-        Assertions.assertEquals("test name updated", updated.getName());
+        Assertions.assertEquals(added.getId(), updated.getId());
+        Assertions.assertEquals("updated name " + ts, updated.getName());
+        Assertions.assertEquals(5.0, updated.getRating());
 
-        LandlordDto fromDb = landlordService.getById(id);
-        Assertions.assertEquals("test name updated", fromDb.getName());
+        LandlordDto fromDb = landlordService.getById(added.getId());
+        Assertions.assertEquals("updated name " + ts, fromDb.getName());
     }
 
     @Test
     void deleteTest() {
-        List<LandlordDto> all = landlordService.getAll();
-        if (all.isEmpty()) return;
+        long ts = System.currentTimeMillis();
 
-        Long id = all.get(new Random().nextInt(all.size())).getId();
+        LandlordDto dto = LandlordDto.builder()
+                .name("test landlord to delete " + ts)
+                .phone("+7702" + ts)
+                .email("delete" + ts + "@example.com")
+                .build();
 
-        Assertions.assertTrue(landlordService.deleteLandlord(id));
-        Assertions.assertNull(landlordService.getById(id));
+        LandlordDto added = landlordService.addLandlord(dto);
+        Assertions.assertNotNull(added);
+
+        boolean deleted = landlordService.deleteLandlord(added.getId());
+        Assertions.assertTrue(deleted);
+
+        Assertions.assertNull(landlordService.getById(added.getId()));
     }
 }

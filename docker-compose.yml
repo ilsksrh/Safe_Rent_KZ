@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:15
+    container_name: saferentkz_db
+    environment:
+      POSTGRES_DB: safe-rent-kz
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: sara1234
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  app:
+    build: .
+    container_name: saferentkz_app
+    depends_on:
+      - db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/safe-rent-kz
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: sara1234
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    ports:
+      - "8008:8080"
+
+volumes:
+  postgres_data:
